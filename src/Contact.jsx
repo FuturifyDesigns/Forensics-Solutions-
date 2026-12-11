@@ -1,11 +1,19 @@
-import React,{useState} from 'react';
+import React,{useEffect,useMemo,useState} from 'react';
 import {ArrowRight} from 'lucide-react';
 import {services} from './data';
 
+export const PRACTICE_EMAIL='mogojwa@forensicssolutions.co.bw';
 const serviceNames=['General enquiry',...services.map(s=>s.name)];
 const limits={name:120,email:200,org:180,message:1500};
 const labels={name:'Full name',email:'Email address',org:'Organisation',service:'Service of interest',message:'How can we help?'};
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]+$/u;
+
+function draftMessage(service){
+  if(!service || service==='General enquiry'){
+    return 'I would like to discuss how ALM-SFS can assist our organisation.';
+  }
+  return 'I would like to enquire about '+service+'. Please advise on the next steps for an initial consultation.';
+}
 
 function fieldError(name,raw){
   const value=raw.trim();
@@ -16,12 +24,29 @@ function fieldError(name,raw){
   if(name==='service' && !serviceNames.includes(value)) return 'Choose a service from the list.';
   return '';
 }
+
 export function ContactDetails(){
-  return <div className="contact-details"><h3>Contact</h3><p>+267 71334464</p></div>;
+  return <div className="contact-details">
+    <h3>Contact</h3>
+    <p><a href="tel:+26771334464">+267 71334464</a></p>
+    <p><a href={'mailto:'+PRACTICE_EMAIL}>{PRACTICE_EMAIL}</a></p>
+  </div>;
 }
-export default function Contact({service,inbox}){
+
+export default function Contact({service}){
+  const initialService=serviceNames.includes(service)?service:'General enquiry';
   const [errors,setErrors]=useState({});
   const [notice,setNotice]=useState('');
+  const [sending,setSending]=useState(false);
+  const [serviceValue,setServiceValue]=useState(initialService);
+  const [messageValue,setMessageValue]=useState(draftMessage(initialService));
+  const prefilled=useMemo(()=>draftMessage(serviceValue),[serviceValue]);
+
+  useEffect(()=>{
+    setServiceValue(initialService);
+    setMessageValue(draftMessage(initialService));
+  },[initialService]);
+
   function check(field){
     const error=fieldError(field.name,field.value);
     setErrors(previous=>({...previous,[field.name]:error}));
@@ -35,7 +60,7 @@ export default function Contact({service,inbox}){
     return <div className="form-field"><label htmlFor={'enquiry-'+name}>{labels[name]} {name==='org'&&<small>(optional)</small>}</label>
       {control}{errors[name]&&<span className="field-error" id={'error-'+name}>{errors[name]}</span>}</div>;
   }
-  function submit(event){
+  async function submit(event){
     event.preventDefault();
     const form=event.currentTarget;
     const values=Object.fromEntries(new FormData(form));
@@ -49,25 +74,42 @@ export default function Contact({service,inbox}){
     setErrors(invalid);
     const first=Object.keys(invalid)[0];
     if(first){setNotice('Please check the highlighted fields.');form.elements.namedItem(first)?.focus();return}
+
     const subject='Enquiry — '+values.service;
     const body=['Name: '+values.name,'Email: '+values.email,'Organisation: '+(values.org||'—'),'Service: '+values.service,'',values.message].join('\n');
-    if(inbox && emailPattern.test(inbox)){
-      location.href='mailto:'+inbox+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
-      setNotice('Continue in your email app to send your enquiry.');return;
+    setSending(true);
+    setNotice('Sending your enquiry…');
+    try{
+      const response=await fetch('/api/enquiry',{
+        method:'POST',
+        headers:{'content-type':'application/json'},
+        body:JSON.stringify({...values,subject,body,to:PRACTICE_EMAIL})
+      });
+      if(response.ok){
+        setNotice('Your enquiry has been sent to '+PRACTICE_EMAIL+'.');
+        form.reset();
+        setServiceValue('General enquiry');
+        setMessageValue(draftMessage('General enquiry'));
+        setSending(false);
+        return;
+      }
+    }catch{
+      // Fall through to mailto
     }
-    const url=URL.createObjectURL(new Blob([subject+'\n\n'+body],{type:'text/plain;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='ALM-SFS-enquiry.txt';link.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);setNotice('Your enquiry draft has been downloaded. It has not been sent to the practice.');
+    location.href='mailto:'+PRACTICE_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);
+    setNotice('Opening your email app to send to '+PRACTICE_EMAIL+'.');
+    setSending(false);
   }
   return <section className="section contact reveal"><div><div className="eyebrow dark"><i/>Service enquiries</div><h2>Contact our team.</h2>
-    <ContactDetails/><p>{inbox&&emailPattern.test(inbox)?'Use the form to prepare an email enquiry.':'Call us to discuss a service. You can also download a draft for your conversation.'}</p>
+    <ContactDetails/>
+    <p>Use the form to send an enquiry directly to <a href={'mailto:'+PRACTICE_EMAIL}>{PRACTICE_EMAIL}</a>.</p>
     <p>Please share only a brief overview. Keep case evidence and sensitive personal details for a private consultation.</p></div>
     <form noValidate onSubmit={submit}><div className="fields">
       {field('name',<input autoComplete="name" {...attributes('name')}/>)}
       {field('email',<input type="email" autoComplete="email" {...attributes('email')}/>)}</div>
       {field('org',<input autoComplete="organization" {...attributes('org')}/>)}
-      {field('service',<select {...attributes('service')} defaultValue={serviceNames.includes(service)?service:'General enquiry'}>{serviceNames.map(n=><option key={n}>{n}</option>)}</select>)}
-      {field('message',<textarea rows="5" {...attributes('message')}/>)}
-      <button className="button">{inbox&&emailPattern.test(inbox)?'Continue to email':'Download enquiry draft'}<ArrowRight size={16}/></button><div role="status">{notice}</div>
+      {field('service',<select {...attributes('service')} value={serviceValue} onChange={e=>{const next=e.currentTarget.value;setServiceValue(next);setMessageValue(draftMessage(next));setNotice('');if(errors.service)check(e.currentTarget);}}>{serviceNames.map(n=><option key={n}>{n}</option>)}</select>)}
+      {field('message',<textarea rows="5" {...attributes('message')} value={messageValue} onChange={e=>{setMessageValue(e.currentTarget.value);setNotice('');if(errors.message)check(e.currentTarget);}} placeholder={prefilled}/>)}
+      <button className="button" disabled={sending}>{sending?'Sending…':'Send enquiry'}<ArrowRight size={16}/></button><div role="status">{notice}</div>
     </form></section>;
 }
