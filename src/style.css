@@ -13,7 +13,14 @@ header{background:var(--paper);position:relative;z-index:5;border-bottom:1px sol
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}@media(max-width:620px){.hero-photo{width:100%;min-width:0;aspect-ratio:auto;height:clamp(235px,54vw,300px)}}
 /* Upright type throughout the identity, headlines and practice tree. */
 .brand-logo {height:54px}
-.footer-identity .brand-logo {height:60px}
+.footer-identity .brand {
+  display:inline-flex;
+  background:#f8f7f1;
+  padding:10px 14px;
+  border-radius:2px;
+  max-width:min(100%,360px);
+}
+.footer-identity .brand-logo {height:60px; filter:none}
 .contact-details a {color:inherit}
 .contact-details a:hover {text-decoration:underline; text-underline-offset:3px}
 .contact {align-items:start; gap:clamp(28px,5vw,72px)}
