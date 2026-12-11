@@ -108,12 +108,16 @@ export default function Contact({service}){
     const body=['Name: '+values.name,'Email: '+values.email,'Organisation: '+(values.org||'—'),'Service: '+values.service,'',values.message].join('\n');
     setSending(true);
     showNotice('Sending your enquiry…','pending');
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),8000);
     try{
       const response=await fetch('/api/enquiry',{
         method:'POST',
         headers:{'content-type':'application/json'},
-        body:JSON.stringify({...values,subject,body,to:PRACTICE_EMAIL})
+        body:JSON.stringify({name:values.name,email:values.email,org:values.org,service:values.service,message:values.message,subject}),
+        signal:controller.signal
       });
+      clearTimeout(timeout);
       if(response.ok){
         showNotice('Enquiry sent. We have received your message at '+PRACTICE_EMAIL+'.','success');
         form.reset();
@@ -123,6 +127,7 @@ export default function Contact({service}){
         return;
       }
     }catch{
+      clearTimeout(timeout);
       // Fall through to mailto
     }
     location.href='mailto:'+PRACTICE_EMAIL+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body);

@@ -104,7 +104,7 @@ function isSpaPath(pathname) {
   return SPA_PAGES.has(clean) || SPA_PAGES.has(pathname);
 }
 
-async function handleEnquiry(request, env) {
+async function handleEnquiry(request, env, ctx) {
   if (request.method === 'OPTIONS') {
     return new Response(null, {
       status: 204,
@@ -181,22 +181,22 @@ async function handleEnquiry(request, env) {
     html,
   });
 
-  try {
-    await env.ENQUIRY_EMAIL.send(
-      new EmailMessage(PRACTICE_EMAIL, GMAIL_DESTINATION, raw)
-    );
-    return json({ ok: true });
-  } catch (error) {
-    return json({ error: 'Failed to send enquiry', detail: String(error?.message || error) }, 502);
-  }
+  // Acknowledge immediately; deliver mail in the background so the form feels fast.
+  const delivery = env.ENQUIRY_EMAIL.send(
+    new EmailMessage(PRACTICE_EMAIL, GMAIL_DESTINATION, raw)
+  ).catch((error) => {
+    console.error('Enquiry email failed', String(error?.message || error));
+  });
+  if (ctx?.waitUntil) ctx.waitUntil(delivery);
+  return json({ ok: true });
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
-    if (path === '/api/enquiry') return handleEnquiry(request, env);
+    if (path === '/api/enquiry') return handleEnquiry(request, env, ctx);
     if (path === '/403.html') return errorPage(403);
     if (path === '/404.html') return errorPage(404);
 
