@@ -61,3 +61,26 @@ h3 {font-size:clamp(23px,1.9vw,32px); line-height:1.17}
   .navwrap {padding-inline:12px}
   .footer-bottom a svg {flex:none}
 }
+/* The enquiry link remains available on touchscreens and keyboards. */
+.card {transition:transform .23s ease, box-shadow .23s ease, border-color .23s ease}
+.card:focus-within {border-color:#6b846f;box-shadow:0 10px 24px #163e2d1a}
+@media (hover:hover) and (pointer:fine) {
+  .card:hover {transform:translateY(-5px);box-shadow:0 12px 28px #163e2d20;border-color:#819781}
+  .card:hover .card-copy>a {text-decoration:underline;text-underline-offset:4px}
+}
+.method .method-step {display:block;padding:0}
+.method-step:last-child {border-bottom:1px solid var(--rule)}
+.method-step h3 {margin:0}
+.method-step button {width:100%;display:grid;grid-template-columns:2.4rem 1fr auto;align-items:center;gap:14px;text-align:left;background:transparent;color:var(--ink);font:600 clamp(18px,2vw,27px)/1.25 var(--sans);padding:22px 14px}
+.method-step button[aria-expanded=true],.method-step button:hover {background:#e9ede3}
+.step-index {font:600 12px/1 var(--sans);letter-spacing:.08em;color:#506b52}
+.stage-detail:not([hidden]) {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);align-items:center;gap:clamp(18px,4vw,60px);padding:24px clamp(18px,3.5vw,54px);background:#f0f2e9}
+.stage-detail img {width:100%;height:clamp(150px,17vw,240px);object-fit:cover;display:block}
+.stage-detail .stage-question {color:var(--ink);font-size:clamp(19px,1.8vw,26px);font-weight:600;line-height:1.35;margin:0 0 12px}
+@media(max-width:620px) {
+  .method-step button {grid-template-columns:1.3rem 1fr auto;padding:17px 8px;gap:8px}
+  .stage-detail:not([hidden]) {grid-template-columns:1fr}
+  .stage-detail img {height:auto;aspect-ratio:2;object-fit:cover}
+}
+@media(prefers-reduced-motion:reduce) {.card:hover {transform:none}}
+.phone-link{display:inline-flex;align-items:center;gap:9px;min-height:44px;margin-top:8px;font-weight:600;text-decoration:underline;text-underline-offset:4px}.footer-identity .phone-link{color:var(--gold);font-size:14px}
