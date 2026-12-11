@@ -17,7 +17,7 @@ function readRoute(){
   const segment=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]||'home';
   return {page:segment||'home',service:new URLSearchParams(location.search).get('service')||''};
 }
-function Brand(){return <a className="brand" href={href('home')} aria-label="ALM-SFS Forensics Solutions home"><img className="brand-logo" src={base+'logo-full.png'} alt="ALM-SFS Forensics Solutions"/></a>}
+function Brand(){return <a className="brand" href={href('home')} aria-label="ALM-SFS Strategic Forensic Solutions home"><img className="brand-logo" src={base+'logo-full.png'} alt="ALM-SFS Strategic Forensic Solutions"/></a>}
 function LinkButton({page,service,children,light=false}){
   return <a className={'button '+(light?'light':'')} href={href(page,service)}>{children}<ArrowUpRight size={17}/></a>
 }
@@ -69,7 +69,7 @@ function Method() {
   </section>
 }
 const bannerPhotos={
-  home:['cta-introduction','A client and an investigator meeting for an initial consultation'],
+  home:['cta-introduction','A client and an adviser meeting for an initial consultation'],
   about:['cta-practice','Advisers preparing for a client meeting'],
   services:['cta-assignment','An adviser setting out a report before a consultation']
 };
@@ -79,8 +79,8 @@ function Cta({page}){
     <LinkButton page="contact" light>Make an enquiry</LinkButton></div>
     <Photo src={base+'images/'+image+'.webp'} alt={alt} loading="lazy"/></aside>
 }
-function Home(){return <><ServiceCards/><section className="split section reveal"><Photo loading="lazy" src={base+'images/courtyard.webp'} alt="Two professionals in conversation in an office courtyard"/><div><div className="eyebrow dark"><i/>About ALM-SFS</div><h2>The people behind the evidence.</h2><p>Led by founder and senior partner Alec Lopang Mogojwa, ALM-SFS brings public and private sector experience to fraud investigations, corporate risk and due diligence.</p><a className="textlink" href={href('about')}>Meet the practice <ArrowRight size={17}/></a></div></section><Cta page="home"/></>}
-const branches=[['Our roots','Why the firm exists','ALM-SFS was founded to address a gap in specialist financial crime knowledge. We help organisations establish facts, prevent losses and protect their reputation.'],['Our leadership','Alec Lopang Mogojwa','Founder and Senior Partner · LLB, MA (I&S), CFE. Alec brings experience in fraud and corruption investigations, particularly tendering fraud, as well as background research and intelligence analysis.'],['Our approach','How we work','We examine documents, interview relevant people and trace gaps between policy and practice. Our findings give management a documented basis for decisions.'],['Our engagements','Working with your organisation','Assignments reflect your operating environment, industry and investigative needs. Engage the practice for a defined project, an ongoing retainer or rapid-response advisory.']];
+function Home(){return <><ServiceCards/><section className="split section reveal"><Photo loading="lazy" src={base+'images/courtyard.webp'} alt="Two professionals in conversation in an office courtyard"/><div><div className="eyebrow dark"><i/>About ALM-SFS</div><h2>The people behind the evidence.</h2><p>Led by founder and senior partner Alec Lopang Mogojwa, ALM-SFS brings public and private sector experience to fraud consulting, corporate risk and due diligence.</p><a className="textlink" href={href('about')}>Meet the practice <ArrowRight size={17}/></a></div></section><Cta page="home"/></>}
+const branches=[['Our roots','Why the firm exists','ALM-SFS was founded to address a gap in specialist financial crime knowledge. We help organisations establish facts, prevent losses and protect their reputation.'],['Our leadership','Alec Lopang Mogojwa','Founder and Senior Partner · LLB, MA (I&S), CFE. Alec brings experience in fraud and corruption consulting, particularly tendering fraud, as well as background research and intelligence analysis.'],['Our approach','How we work','We examine documents, interview relevant people and trace gaps between policy and practice. Our findings give management a documented basis for decisions.'],['Our engagements','Working with your organisation','Assignments reflect your operating environment, industry and consulting needs. Engage the practice for a defined project, an ongoing retainer or rapid-response advisory.']];
 function About() {
   return <><section className="section reveal">
     <SectionTitle tag="The practice tree" title="Inside ALM-SFS."/>
@@ -98,11 +98,11 @@ function About() {
     </div>
   </section><Cta page="about"/></>
 }
-function Articles(){return <section className="section reveal journal"><Photo src={base+'images/cta-editorial.webp'} loading="lazy" alt="An editor reading a publication in a library"/><div><div className="eyebrow dark"><i/>Editorial desk</div><h2>Articles are on the way.</h2><p>The practice’s first articles will appear here. In the meantime, explore the investigations and advisory services our team provides.</p><LinkButton page="services">Explore services</LinkButton></div></section>}
+function Articles(){return <section className="section reveal journal"><Photo src={base+'images/cta-editorial.webp'} loading="lazy" alt="An editor reading a publication in a library"/><div><div className="eyebrow dark"><i/>Editorial desk</div><h2>Articles are on the way.</h2><p>The practice’s first articles will appear here. In the meantime, explore the consulting and advisory services our team provides.</p><LinkButton page="services">Explore services</LinkButton></div></section>}
 function Footer() {
   return <footer className="site-footer">
     <div className="footer-main">
-      <div className="footer-identity"><Brand/><p>ALM-SFS · Financial crime investigations, due diligence and risk advisory.</p></div>
+      <div className="footer-identity"><Brand/><p>ALM-SFS · Financial crime consulting, due diligence and risk advisory.</p></div>
       <ContactDetails compact/>
       <nav className="footer-nav" aria-label="Quick links">
         <h2>Quick links</h2>
@@ -110,7 +110,7 @@ function Footer() {
       </nav>
     </div>
     <div className="footer-bottom">
-      <span>© {new Date().getFullYear()} Forensics Solutions</span>
+      <span>© {new Date().getFullYear()} Strategic Forensic Solutions</span>
       <a href="https://futurifydesigns.com">Built by Futurify Designs <ArrowUpRight size={14} aria-hidden="true"/></a>
     </div>
   </footer>

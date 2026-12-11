@@ -1,32 +1,32 @@
 const SITE='https://forensicssolutions.co.bw';
-const BRAND='ALM-SFS Forensics Solutions';
+const BRAND='ALM-SFS Strategic Forensic Solutions';
 const DEFAULT_IMAGE=SITE+'/og-image.png';
-const DEFAULT_DESCRIPTION='ALM-SFS Forensics Solutions provides specialist financial crime investigations, due diligence, background verification and risk advisory in Gaborone, Botswana.';
+const DEFAULT_DESCRIPTION='ALM-SFS Strategic Forensic Solutions provides specialist financial crime consulting, due diligence, background verification and risk advisory in Gaborone, Botswana.';
 
 const pageSeo={
   home:{
-    title:BRAND+' | Financial crime investigations in Botswana',
+    title:BRAND+' | Financial crime consulting in Botswana',
     description:DEFAULT_DESCRIPTION,
     path:'/'
   },
   about:{
     title:'About us | '+BRAND,
-    description:'Meet ALM-SFS, a Gaborone-based practice led by Alec Lopang Mogojwa, specialising in financial crime investigations, due diligence and corporate risk.',
+    description:'Meet ALM-SFS, a Gaborone-based practice led by Alec Lopang Mogojwa, specialising in financial crime consulting, due diligence and corporate risk.',
     path:'/about'
   },
   services:{
     title:'Services | '+BRAND,
-    description:'Explore ALM-SFS services including financial crime investigations, due diligence and vetting, workplace investigations, asset tracing, background verification and risk advisory.',
+    description:'Explore ALM-SFS services including financial crime consulting, due diligence and vetting, workplace consulting, field inquiry and asset tracing, background verification and risk advisory.',
     path:'/services'
   },
   articles:{
     title:'Articles | '+BRAND,
-    description:'Notes and perspectives from ALM-SFS on financial crime investigations, due diligence and corporate risk advisory.',
+    description:'Notes and perspectives from ALM-SFS on financial crime consulting, due diligence and corporate risk advisory.',
     path:'/articles'
   },
   contact:{
     title:'Contact | '+BRAND,
-    description:'Contact ALM-SFS Forensics Solutions in Gaborone. Call +267 71334464 or email mogojwa@forensicssolutions.co.bw.',
+    description:'Contact ALM-SFS Strategic Forensic Solutions in Gaborone. Call +267 71334464 or email mogojwa@forensicssolutions.co.bw.',
     path:'/contact'
   }
 };
@@ -87,7 +87,7 @@ export function applySeo(page='home'){
     '@type':['ProfessionalService','LocalBusiness'],
     '@id':SITE+'/#organization',
     name:BRAND,
-    alternateName:['ALM-SFS','Forensics Solutions'],
+    alternateName:['ALM-SFS','Strategic Forensic Solutions'],
     url:SITE,
     logo:SITE+'/favicon-512.png',
     image:DEFAULT_IMAGE,
