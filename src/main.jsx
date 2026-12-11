@@ -8,10 +8,14 @@ import './style.css';
 
 const base=import.meta.env.BASE_URL;
 const inbox=(import.meta.env.VITE_ENQUIRY_EMAIL || '').trim();
-const href=(page,service)=>'#/'+(page==='home'?'':page)+(service?'?service='+encodeURIComponent(service):'');
+const href=(page,service)=>(page==='home'?'/':'/'+page)+(service?'?service='+encodeURIComponent(service):'');
 function readRoute(){
-  const [path,query]=location.hash.slice(1).replace(/^\//,'').split('?');
-  return {page:path||'home',service:new URLSearchParams(query).get('service')||''};
+  if(location.hash.startsWith('#/')){
+    const target=location.hash.slice(1)||'/';
+    history.replaceState(null,'',target+(location.search||''));
+  }
+  const segment=location.pathname.replace(/^\/+|\/+$/g,'').split('/')[0]||'home';
+  return {page:segment||'home',service:new URLSearchParams(location.search).get('service')||''};
 }
 function Brand(){return <a className="brand" href={href('home')} aria-label="Forensics Solutions home"><img src={base+'mark.svg'} alt=""/><span>Forensics<small>Solutions</small></span></a>}
 function LinkButton({page,service,children,light=false}){
@@ -111,7 +115,7 @@ function Footer() {
     </div>
   </footer>
 }
-function App(){const [route,set]=useState(readRoute);const main=useRef();useEffect(()=>{const change=()=>{set(readRoute());window.scrollTo(0,0);main.current?.focus({preventScroll:true})};window.addEventListener('hashchange',change);return()=>window.removeEventListener('hashchange',change)},[]);
+function App(){const [route,set]=useState(readRoute);const main=useRef();useEffect(()=>{const change=()=>{set(readRoute());window.scrollTo(0,0);main.current?.focus({preventScroll:true})};const onClick=e=>{const link=e.target.closest?.('a[href]');if(!link||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;const url=new URL(link.href,location.href);if(url.origin!==location.origin||link.target==='_blank'||url.hash==='#main')return;if(url.pathname.startsWith('/assets/')||/\.\w{2,5}$/.test(url.pathname))return;e.preventDefault();if(url.pathname+url.search===location.pathname+location.search)return;history.pushState(null,'',url.pathname+url.search);change()};window.addEventListener('popstate',change);document.addEventListener('click',onClick);return()=>{window.removeEventListener('popstate',change);document.removeEventListener('click',onClick)}},[]);
 const {page,service}=route;useLayoutEffect(()=>{document.title=(pages[page]?.label||'Page unavailable')+' | Forensics Solutions';const media=gsap.matchMedia();media.add('(prefers-reduced-motion: no-preference)',()=>{gsap.from('.hero-copy > *',{y:15,opacity:0,stagger:.07,duration:.6,clearProps:'all'});const ctx=gsap.context(()=>{},main);const watcher=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){ctx.add(()=>gsap.from(entry.target,{y:18,duration:.6,clearProps:'transform'}));watcher.unobserve(entry.target)}}));main.current.querySelectorAll('.reveal').forEach(el=>watcher.observe(el));return()=>{watcher.disconnect();ctx.revert()}});return()=>media.revert()},[route]);
 return <><a className="skip" href="#main" onClick={e=>{e.preventDefault();main.current.focus()}}>Skip to content</a><Header key={page} page={page}/><main id="main" ref={main} tabIndex="-1">{Object.hasOwn(pages,page)?<><Hero key={page} page={page}/>{page==='home'?<Home/>:page==='about'?<About/>:page==='services'?<><ServiceCards all/><Method/><Cta page="services"/></>:page==='articles'?<Articles/>:<Contact key={service} service={service} inbox={inbox}/>}</>:<section className="section"><h1>Page unavailable</h1><LinkButton page="home">Return home</LinkButton></section>}</main><Footer/></>}
 createRoot(document.getElementById('root')).render(<App/>);
