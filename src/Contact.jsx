@@ -28,6 +28,7 @@ function fieldError(name,raw){
 export function ContactDetails(){
   return <div className="contact-details">
     <h3>Contact</h3>
+    <p>Based in Gaborone</p>
     <p><a href="tel:+26771334464">+267 71334464</a></p>
     <p><a href={'mailto:'+PRACTICE_EMAIL}>{PRACTICE_EMAIL}</a></p>
   </div>;
