@@ -1,0 +1,27 @@
+{
+  "name": "ALM-SFS Forensics Solutions",
+  "short_name": "ALM-SFS",
+  "description": "Specialist financial crime investigations, due diligence, background verification and risk advisory in Botswana.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f7f1",
+  "theme_color": "#123b33",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon-48.png",
+      "sizes": "48x48",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
