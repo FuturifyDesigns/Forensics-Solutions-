@@ -62,17 +62,38 @@ function escapeHeader(value) {
   return String(value || '').replace(/[\r\n]+/g, ' ').trim();
 }
 
-function buildMime({ from, to, replyTo, subject, text }) {
+function escapeHtml(value) {
+  return String(value || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildMime({ from, to, replyTo, subject, text, html }) {
+  const boundary = 'fs_enquiry_' + Date.now().toString(36);
   return [
     'From: ' + from,
     'To: ' + to,
     'Reply-To: ' + replyTo,
     'Subject: ' + subject,
     'MIME-Version: 1.0',
+    'Content-Type: multipart/alternative; boundary="' + boundary + '"',
+    '',
+    '--' + boundary,
     'Content-Type: text/plain; charset=UTF-8',
     'Content-Transfer-Encoding: 8bit',
     '',
     text,
+    '',
+    '--' + boundary,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: 8bit',
+    '',
+    html,
+    '',
+    '--' + boundary + '--',
+    '',
   ].join('\r\n');
 }
 
@@ -111,20 +132,45 @@ async function handleEnquiry(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/u.test(email)) return json({ error: 'Invalid email' }, 400);
   if (!env?.ENQUIRY_EMAIL?.send) return json({ error: 'Email sending is not configured yet' }, 503);
 
-  const subject = escapeHeader(payload.subject || ('Enquiry — ' + service));
+  const subject = escapeHeader(payload.subject || ('Website enquiry — ' + service));
+  const organisation = org || 'Not provided';
   const text = [
     'New website enquiry',
     '',
     'Name: ' + name,
     'Email: ' + email,
-    'Organisation: ' + (org || '—'),
+    'Organisation: ' + organisation,
     'Service: ' + service,
     '',
+    'Message',
     message,
     '',
     '—',
-    'Sent via forensicssolutions.co.bw contact form',
+    'Sent via forensicssolutions.co.bw',
+    'Reply directly to this email to respond to the enquirer.',
   ].join('\n');
+
+  const html = [
+    '<div style="margin:0;padding:0;background:#f4f5f0;font-family:Arial,Helvetica,sans-serif;color:#172e26;">',
+    '<div style="max-width:640px;margin:0 auto;padding:28px 18px;">',
+    '<div style="background:#123b33;color:#f7f6ee;padding:22px 24px;">',
+    '<div style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#e8cf91;">ALM-SFS Forensics Solutions</div>',
+    '<h1 style="margin:10px 0 0;font-size:24px;line-height:1.25;font-weight:700;">New website enquiry</h1>',
+    '</div>',
+    '<div style="background:#ffffff;border:1px solid #d3d7c9;border-top:0;padding:24px;">',
+    '<table role="presentation" cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;">',
+    '<tr><td style="padding:10px 0;border-bottom:1px solid #e5e8df;width:34%;color:#5b6f60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Name</td><td style="padding:10px 0;border-bottom:1px solid #e5e8df;font-size:16px;">' + escapeHtml(name) + '</td></tr>',
+    '<tr><td style="padding:10px 0;border-bottom:1px solid #e5e8df;color:#5b6f60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Email</td><td style="padding:10px 0;border-bottom:1px solid #e5e8df;font-size:16px;"><a href="mailto:' + escapeHtml(email) + '" style="color:#103b32;">' + escapeHtml(email) + '</a></td></tr>',
+    '<tr><td style="padding:10px 0;border-bottom:1px solid #e5e8df;color:#5b6f60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Organisation</td><td style="padding:10px 0;border-bottom:1px solid #e5e8df;font-size:16px;">' + escapeHtml(organisation) + '</td></tr>',
+    '<tr><td style="padding:10px 0;border-bottom:1px solid #e5e8df;color:#5b6f60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;">Service</td><td style="padding:10px 0;border-bottom:1px solid #e5e8df;font-size:16px;">' + escapeHtml(service) + '</td></tr>',
+    '</table>',
+    '<div style="margin-top:22px;">',
+    '<div style="color:#5b6f60;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">Message</div>',
+    '<div style="background:#f8f7f1;border:1px solid #d3d7c9;padding:16px 18px;font-size:16px;line-height:1.6;white-space:pre-wrap;">' + escapeHtml(message) + '</div>',
+    '</div>',
+    '<p style="margin:22px 0 0;font-size:13px;color:#617267;line-height:1.5;">Reply directly to this email to respond to the enquirer.</p>',
+    '</div></div></div>',
+  ].join('');
 
   const raw = buildMime({
     from: PRACTICE_EMAIL,
@@ -132,6 +178,7 @@ async function handleEnquiry(request, env) {
     replyTo: email,
     subject,
     text,
+    html,
   });
 
   try {

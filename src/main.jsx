@@ -102,7 +102,7 @@ function Footer() {
   return <footer className="site-footer">
     <div className="footer-main">
       <div className="footer-identity"><Brand/><p>ALM-SFS · Financial crime investigations, due diligence and risk advisory.</p></div>
-      <ContactDetails/>
+      <ContactDetails compact/>
       <nav className="footer-nav" aria-label="Quick links">
         <h2>Quick links</h2>
         <ul>{Object.entries(pages).map(([key,p])=><li key={key}><a href={href(key)}>{p.label}</a></li>)}</ul>

@@ -16,6 +16,26 @@ header{background:var(--paper);position:relative;z-index:5;border-bottom:1px sol
 .footer-identity .brand-logo {height:56px; filter:none}
 .contact-details a {color:inherit}
 .contact-details a:hover {text-decoration:underline; text-underline-offset:3px}
+.contact {align-items:start; gap:clamp(28px,5vw,72px)}
+.contact-intro {display:flex; flex-direction:column; gap:0}
+.contact-lead {margin:18px 0 0; max-width:42ch}
+.contact-note {margin:22px 0 0; max-width:42ch; font-size:14px; color:#617267}
+.contact-form {background:#fffef9; border:1px solid var(--rule); padding:clamp(22px,3vw,46px)}
+.contact-list {list-style:none; margin:22px 0 0; padding:0; display:grid; gap:12px}
+.contact-list li {display:grid; grid-template-columns:42px 1fr; gap:14px; align-items:start; padding:14px 16px; border:1px solid var(--rule); background:#fffef8}
+.contact-icon {width:42px; height:42px; display:grid; place-items:center; background:#e9efe8; color:var(--green); border-radius:2px}
+.contact-list strong {display:block; font:600 12px/1.3 var(--sans); letter-spacing:.04em; text-transform:uppercase; color:#5b6f60; margin-bottom:4px}
+.contact-list p {margin:0; font-size:16px; font-weight:500; color:var(--ink); line-height:1.4; word-break:break-word}
+.form-notice {display:flex; align-items:flex-start; gap:10px; margin-top:18px; padding:14px 16px; border:1px solid var(--rule); background:#f3f5ee; color:var(--ink); font-weight:600; line-height:1.45}
+.form-notice-success {background:#123b33; border-color:#123b33; color:#f7f6ee}
+.form-notice-success svg {flex:none; color:var(--gold); margin-top:1px}
+.form-notice-error {background:#f8ecea; border-color:#d7a39d; color:#8a2f28}
+.form-notice-pending {background:#f4efe3; border-color:#d8c39a; color:#5d4a24}
+.contact-details-compact .contact-list {gap:10px}
+.contact-details-compact .contact-list li {padding:0; border:0; background:transparent; grid-template-columns:28px 1fr; gap:10px}
+.contact-details-compact .contact-icon {width:28px; height:28px; background:transparent; color:var(--gold)}
+.contact-details-compact .contact-list strong {color:var(--gold)}
+.contact-details-compact .contact-list p {color:#edf2eb; font-size:14px}
 h1,h2,h3 {font-weight:600; text-wrap:balance}
 h1 {font-size:clamp(48px,5.3vw,90px); line-height:1.04}
 h2 {font-size:clamp(34px,3.4vw,58px); line-height:1.12}
@@ -101,11 +121,14 @@ h3 {font-size:clamp(23px,1.9vw,32px); line-height:1.17}
 .cta>img,.journal>img {display:block;width:100%;height:auto;object-fit:contain}
 .journal {display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr);align-items:center;gap:clamp(22px,4vw,72px)}
 .footer-main {display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1fr)}
-.contact-details h3 {font:600 15px/1.4 var(--sans);letter-spacing:0}
-.contact-details p {font-size:17px;font-weight:500;line-height:1.4;margin:7px 0 0;color:inherit}
+.contact-details h3 {font:600 15px/1.4 var(--sans);letter-spacing:0;margin:0}
+.contact-intro .contact-details h3 {font-size:18px; margin-top:28px}
 .footer-main .contact-details h3 {color:var(--gold)}
-.contact .contact-details {margin:23px 0}
+.contact .contact-details {margin:8px 0 0}
 .form-field {margin-bottom:18px}.form-field label {margin:0}
+@media(max-width:850px){
+  .contact-list li {grid-template-columns:36px 1fr}
+}
 .field-error {display:block;margin-top:6px;font-size:13px;color:#9b2924}
 [aria-invalid=true] {border-color:#a13a31}
 @media(max-width:620px){
